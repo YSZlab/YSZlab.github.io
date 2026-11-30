@@ -56,7 +56,6 @@ collections:
       - label: 內文 Body
         name: body
         widget: markdown
-        hint: 一次放很多張照片：按工具列的「Insert」→「多張照片」→「Browse」→「Upload」，可一次選多張。手機打字若還是會跳，可按工具列「Edit in Markdown」切到純文字模式。
       - label: 分類 Categories
         name: categories
         widget: select
