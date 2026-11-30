@@ -2,11 +2,43 @@
 <html lang="zh-Hant">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- interactive-widget: 手機鍵盤彈出時縮小版面，而不是把畫面往上推，減少打字時亂跳 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
     <meta name="robots" content="noindex" />
     <title>ezra的秘密基地 · 後台</title>
   </head>
   <body>
-    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+    <!-- 固定版本，避免每天自動升級帶來新 bug。要升級時改這裡的版本號。 -->
+    <script src="https://unpkg.com/@sveltia/cms@5.1.0/dist/sveltia-cms.js"></script>
+    <script>
+      // 「多張照片」：一次選多張，插入成一張一行的 ![](檔名)，跟現有文章格式一樣。
+      // 內文裡連續的圖片行（沒有圖說的）也會被認成同一組，可以直接增刪、排序；有圖說的圖片維持原樣。
+      CMS.registerEditorComponent({
+        id: 'photos',
+        label: '多張照片',
+        icon: 'photo_library',
+        fields: [
+          {
+            name: 'images',
+            label: '照片',
+            widget: 'image',
+            multiple: true,
+            choose_url: false,
+          },
+        ],
+        pattern: /^(?:!\[\]\([^)\n]+\)[ \t]*(?:\n|$)){2,}/m,
+        fromBlock: (match) => ({
+          images: [...match[0].matchAll(/!\[\]\(([^)\n]+)\)/g)].map((m) => m[1].trim()),
+        }),
+        toBlock: ({ images } = {}) =>
+          (Array.isArray(images) ? images : images ? [images] : [])
+            .map((src) => `![](${src})`)
+            .join('\n'),
+        toPreview: ({ images } = {}, getAsset) =>
+          (Array.isArray(images) ? images : images ? [images] : [])
+            .map((src) => `<img src="${src}" style="max-width:100%">`)
+            .join(''),
+      });
+    </script>
   </body>
 </html>
